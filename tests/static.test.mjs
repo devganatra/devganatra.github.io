@@ -100,3 +100,13 @@ test("service worker precaches only files that exist", () => {
 test("data/projects.json is valid JSON", () => {
   assert.doesNotThrow(() => JSON.parse(readFileSync(join(ROOT, "data/projects.json"), "utf8")));
 });
+
+// The English text in the HTML is what crawlers, link previews and no-JS visitors see;
+// site.js swaps in data-en on load, so the two must match or search results show stale copy.
+for (const { file, html } of pages) {
+  test(`${file}: visible English text matches data-en`, () => {
+    const stale = [...html.matchAll(/<(\w+)\b[^>]*\bdata-en="([^"]*)"[^>]*>([^<]*)<\/\1>/g)]
+      .filter((m) => m[2].trim() !== m[3].trim()).map((m) => m[2]);
+    assert.deepEqual(stale, []);
+  });
+}

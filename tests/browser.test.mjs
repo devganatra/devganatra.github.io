@@ -59,7 +59,7 @@ test("language switch translates the page and persists", async () => {
   await page.locator('[data-language="de"]:visible').first().click();
   assert.equal(await page.evaluate(() => document.documentElement.lang), "de");
   const navText = await page.locator('.primary-nav a[href^="/case-studies/"]').first().textContent();
-  assert.equal(navText.trim(), "Arbeiten");
+  assert.equal(navText.trim(), "Projekte");
   await page.reload();
   assert.equal(await page.evaluate(() => document.documentElement.lang), "de");
   await page.close();
