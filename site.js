@@ -27,11 +27,11 @@ document.querySelectorAll([
 
 document.querySelectorAll('.primary-nav a[href="/case-studies/"]').forEach((link) => {
   link.dataset.en = "Work";
-  link.dataset.de = "Arbeiten";
+  link.dataset.de = "Projekte";
 });
 document.querySelectorAll('.primary-nav a[href="/notes/"]').forEach((link) => {
   link.dataset.en = "Ideas";
-  link.dataset.de = "Fachbeiträge";
+  link.dataset.de = "Artikel";
 });
 document.querySelectorAll('.primary-nav a[href="/experience/"]').forEach((link) => {
   link.dataset.en = "Experience";

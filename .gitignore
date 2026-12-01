@@ -2,3 +2,8 @@
 tmp/
 __pycache__/
 *.pyc
+node_modules/
+
+# Private résumé details and full-detail PDFs (never publish)
+scripts/private_details.json
+output/private/

@@ -1,0 +1,12 @@
+{
+  "EN": [
+    ["Born", "DD Month YYYY in City, Country"],
+    ["Contact", "you@example.com\n+49 000 0000000"],
+    ["Address", "Street 1\n00000 City, Germany"]
+  ],
+  "DE": [
+    ["Geboren", "TT.MM.JJJJ in Stadt, Land"],
+    ["Kontakt", "you@example.com\n0000 0000000"],
+    ["Anschrift", "Straße 1\n00000 Stadt"]
+  ]
+}
