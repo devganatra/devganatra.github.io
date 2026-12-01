@@ -7,8 +7,15 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen import canvas
 
 
+import json
+
 OUT = Path("output/pdf")
 OUT.mkdir(parents=True, exist_ok=True)
+# Full contact and personal details for direct applications live in a git-ignored file
+# (see scripts/private_details.example.json). The repository is public, so they must
+# never be committed; the published résumés only carry basic information.
+PRIVATE_DETAILS = Path("scripts/private_details.json")
+PRIVATE_OUT = Path("output/private")
 PORTRAIT = Path("assets/dev-ganatra-portrait.jpg")
 
 BLUE = HexColor("#0875C9")
@@ -25,12 +32,9 @@ CONTENT = {
         "profile_title": "PROFIL",
         "profile": "Product Owner bei der Vaillant Group mit technischem Hintergrund in Embedded Software, modellbasierter Entwicklung und Sensorforschung. Ich bringe Stakeholder auf eine Linie, plane und steuere die Umsetzung und verteile die Arbeit so auf die Teams, dass komplexe HW/SW-Produkte vorankommen.",
         "personal": [
-            ("Geboren", "08.09.1990 in Nagpur, Indien"),
-            ("Familienstand", "verheiratet"),
-            ("Kontakt", "ganatra.dev@gmail.com\n0176 70 24 44 33"),
-            ("Anschrift", "Merkenicher Str. 59\n50735 Köln"),
-            ("Staatsangehörigkeit", "Indisch"),
-            ("Aufenthaltstitel", "Niederlassungserlaubnis"),
+            ("Wohnort", "Köln"),
+            ("E-Mail", "ganatra.dev@gmail.com"),
+            ("LinkedIn", "linkedin.com/in/devganatra"),
         ],
         "skills_title": "KENNTNISSE",
         "skills": [
@@ -74,12 +78,9 @@ CONTENT = {
         "profile_title": "PROFILE",
         "profile": "Product Owner at Vaillant Group with an engineering background in embedded software, model-based development, and sensor research. I keep stakeholders aligned, plan and steer delivery, and distribute work across teams so complex HW/SW products keep moving.",
         "personal": [
-            ("Born", "08 September 1990 in Nagpur, India"),
-            ("Marital status", "married"),
-            ("Contact", "ganatra.dev@gmail.com\n+49 176 70 24 44 33"),
-            ("Address", "Merkenicher Str. 59\n50735 Cologne, Germany"),
-            ("Nationality", "Indian"),
-            ("Residence status", "Permanent residence permit"),
+            ("Location", "Cologne, Germany"),
+            ("Email", "ganatra.dev@gmail.com"),
+            ("LinkedIn", "linkedin.com/in/devganatra"),
         ],
         "skills_title": "SKILLS",
         "skills": [
@@ -161,9 +162,13 @@ def section_title(c, title, x, y):
     return y - 20
 
 
-def build(language):
-    data = CONTENT[language]
+def build(language, personal=None):
+    data = dict(CONTENT[language])
     path = OUT / data["filename"]
+    if personal is not None:
+        data["personal"] = personal
+        PRIVATE_OUT.mkdir(parents=True, exist_ok=True)
+        path = PRIVATE_OUT / data["filename"].replace(".pdf", "_full.pdf")
     width, height = A4
     c = canvas.Canvas(str(path), pagesize=A4, pageCompression=1, invariant=1)  # invariant: byte-identical rebuilds
     c.setTitle(f"Dev Ganatra - CV {language}")
@@ -273,3 +278,7 @@ def build(language):
 if __name__ == "__main__":
     for language in ("EN", "DE"):
         print(build(language))
+    if PRIVATE_DETAILS.exists():
+        private = json.loads(PRIVATE_DETAILS.read_text(encoding="utf-8"))
+        for language in ("EN", "DE"):
+            print(build(language, [tuple(item) for item in private[language]]))
