@@ -1,4 +1,4 @@
-const CACHE_NAME = "dev-portfolio-v57";
+const CACHE_NAME = "dev-portfolio-v58";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -6,6 +6,7 @@ const CORE_ASSETS = [
   "/case-studies/",
   "/case-studies/connected-climate-products/",
   "/case-studies/engineering-tools/",
+  "/case-studies/asitra/",
   "/case-studies/neural-implant-sensing/",
   "/projects/",
   "/research/",

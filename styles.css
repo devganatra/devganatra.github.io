@@ -1015,3 +1015,15 @@ html[lang="de"] .section-heading h2 {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Skill → proof list (product page) */
+.proof-list { border-top: 1px solid var(--line-strong); }
+.proof-row { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr); gap: 10px 40px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+.proof-row h3 { margin: 0; font: 500 21px/1.2 var(--display); letter-spacing: -0.02em; }
+.proof-row ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.proof-row li { position: relative; padding-left: 18px; line-height: 1.5; }
+.proof-row li::before { content: "→"; position: absolute; left: 0; color: var(--lime); }
+:root[data-theme="light"] .proof-row li::before { color: var(--blue-deep); }
+.proof-row a { color: var(--soft); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.proof-row a:hover, .proof-row a:focus-visible { color: var(--ink); text-decoration-color: currentColor; }
+@media (max-width: 760px) { .proof-row { grid-template-columns: 1fr; padding: 18px 0; } .proof-row h3 { font-size: 19px; } }
