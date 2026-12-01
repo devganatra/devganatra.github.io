@@ -64,11 +64,13 @@ CONTENT = {
         ],
         "skills": [
             ("Product ownership", ["Stakeholder communication", "Planning and execution", "Work distribution in the team",
-                                   "Release sign-off", "Production and field-issue support", "Backlog management"]),
+                                   "Release sign-off", "Production and field-issue support", "Backlog management",
+                                   "AI-assisted delivery"]),
             ("Embedded", ["CAN / AUTOSAR", "HW/SW integration", "Validation", "MATLAB / Simulink"]),
             ("Programming", ["C / C++", "Python", "C# / .NET", "Qt", "Git / SVN", "Jenkins / CI"]),
             ("Languages", ["English: professional", "German: professional", "Hindi: native", "Gujarati: native"]),
-            ("Credentials", ["SAFe 6 Hardware Agilist", "iSAQB Software Architecture", "Design Thinking Fundamentals",
+            ("Credentials", ["SAFe 6 Hardware Agilist", "iSAQB Software Architecture", "Vector AUTOSAR Classic Platform",
+                             "Professional Scrum Master training", "Design Thinking Fundamentals",
                              "MathWorks Embedded Coder", "MathWorks Simulink Test"]),
         ],
         "experience": [
@@ -80,6 +82,12 @@ CONTENT = {
                  "Sign off software for release to production",
                  "Support production teams with their issues and drive fixes for field issues through to rollout",
                  "Model-based development in MATLAB / Simulink, code generation, and continuous integration",
+             ]),
+            ("Founder · Product Owner (own product)", "",
+             "Asitra · asitra.app", "07/2026 – present", [
+                 "Took an everyday-assistant product from idea to a live web app (beta); native Apple app for iPhone, iPad, and Mac in development",
+                 "Wrote the release and test rules the build enforces; shipped 9 beta releases in 3 weeks",
+                 "Delivered 37 pull requests by directing AI coding agents; AI assistant with one shared contract for web and Apple",
              ]),
             ("Embedded Software Development Engineer", "",
              "Bertrandt Ingenieurbüro GmbH, Cologne", "01/2019 – 12/2021", [
@@ -125,12 +133,14 @@ CONTENT = {
         ],
         "skills": [
             ("Product Ownership", ["Stakeholder-Kommunikation", "Planung und Umsetzung", "Arbeitsverteilung im Team",
-                                   "Software-Freigabe", "Support für Fertigung und Feld", "Backlog-Management"]),
+                                   "Software-Freigabe", "Support für Fertigung und Feld", "Backlog-Management",
+                                   "KI-gestützte Umsetzung"]),
             ("Embedded", ["CAN / AUTOSAR", "HW/SW-Integration", "Validierung", "MATLAB / Simulink"]),
             ("Programmierung", ["C / C++", "Python", "C# / .NET", "Qt", "Git / SVN", "Jenkins / CI"]),
             ("Sprachen", ["Englisch: verhandlungssicher", "Deutsch: verhandlungssicher", "Hindi: Muttersprache",
                           "Gujarati: Muttersprache"]),
-            ("Weiterbildungen", ["SAFe 6 Hardware Agilist", "iSAQB Software Architecture", "Design Thinking Fundamentals",
+            ("Weiterbildungen", ["SAFe 6 Hardware Agilist", "iSAQB Software Architecture", "Vector AUTOSAR Classic Platform",
+                                 "Professional Scrum Master (Schulung)", "Design Thinking Fundamentals",
                                  "MathWorks Embedded Coder", "MathWorks Simulink Test"]),
         ],
         "experience": [
@@ -142,6 +152,12 @@ CONTENT = {
                  "Software für die Produktion freigeben",
                  "Fertigung bei Problemen unterstützen und Lösungen für Feldprobleme bis zum Rollout vorantreiben",
                  "Modellbasierte Entwicklung mit MATLAB / Simulink, Codegenerierung und Continuous Integration",
+             ]),
+            ("Gründer · Product Owner (eigenes Produkt)", "",
+             "Asitra · asitra.app", "07/2026 – heute", [
+                 "Alltagsassistent-Produkt von der Idee zur Live-Web-App (Beta) gebracht; native Apple-App für iPhone, iPad und Mac in Entwicklung",
+                 "Release- und Testregeln geschrieben, die der Build durchsetzt; 9 Beta-Releases in 3 Wochen ausgeliefert",
+                 "37 Pull Requests durch gesteuerte KI-Coding-Agenten umgesetzt; KI-Assistent mit einem gemeinsamen Vertrag für Web und Apple",
              ]),
             ("Embedded-Softwareentwickler", "",
              "Bertrandt Ingenieurbüro GmbH, Köln", "01/2019 – 12/2021", [
