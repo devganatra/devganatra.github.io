@@ -15,7 +15,7 @@ const PATTERNS = {
   "postcode + city": /(?<!\d)\d{5}\s+[A-ZÄÖÜ][a-zäöü]+/,
   "date of birth": /\b(?:born|geboren)\b[^\n]{0,20}\d{4}|\b\d{2}\.\d{2}\.(?:19|20)\d{2}\b/i,
 };
-const SKIP = [/^scripts\/private_details\.example\.json$/, /^tests\/privacy\.test\.mjs$/, /\.(png|jpe?g|pdf|ico|woff2?)$/, /^package-lock\.json$/];
+const SKIP = [/^scripts\/private_details\.example\.json$/, /^tests\/privacy\.test\.mjs$/, /\.(png|jpe?g|pdf|ico|woff2?|ttf|otf)$/, /^package-lock\.json$/];
 
 const tracked = execFileSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8" })
   .split("\n").filter((f) => f && !SKIP.some((re) => re.test(f)));

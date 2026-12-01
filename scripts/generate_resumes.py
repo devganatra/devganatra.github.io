@@ -1,284 +1,307 @@
+"""Generate the English and German résumés as one-page A4 PDFs.
+
+    python3 scripts/generate_resumes.py
+
+Writes output/pdf/Dev_Ganatra_Resume_{EN,DE}.pdf (published on the website) and, when the
+git-ignored scripts/private_details.json exists, full-detail versions into output/private/.
+
+Layout: a two-column page with the portrait in a tinted sidebar. The main column is laid out
+first so PDF text extraction (and applicant-tracking systems) read profile and experience
+before the sidebar.
+"""
+import json
 from pathlib import Path
 
 from reportlab.lib.colors import HexColor
+from reportlab.lib.enums import TA_RIGHT
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
-from reportlab.pdfbase.pdfmetrics import stringWidth
-from reportlab.pdfgen import canvas
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import (BaseDocTemplate, Frame, FrameBreak, KeepTogether, PageTemplate,
+                                Paragraph, Spacer, Table, TableStyle)
 
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "output/pdf"
+PRIVATE_OUT = ROOT / "output/private"
+# Phone, address, date of birth etc. live only in this git-ignored file (format:
+# scripts/private_details.example.json). The repository is public; never commit them.
+PRIVATE_DETAILS = ROOT / "scripts/private_details.json"
+PORTRAIT = ROOT / "assets/dev-ganatra-portrait.jpg"
+FONTS = ROOT / "assets/fonts"
 
-import json
+for name, file in {"Sans": "Regular", "Sans-Bold": "Bold", "Sans-Italic": "Italic", "Sans-BoldItalic": "BoldItalic"}.items():
+    pdfmetrics.registerFont(TTFont(name, FONTS / f"LiberationSans-{file}.ttf"))
+pdfmetrics.registerFontFamily("Sans", normal="Sans", bold="Sans-Bold", italic="Sans-Italic", boldItalic="Sans-BoldItalic")
 
-OUT = Path("output/pdf")
-OUT.mkdir(parents=True, exist_ok=True)
-# Full contact and personal details for direct applications live in a git-ignored file
-# (see scripts/private_details.example.json). The repository is public, so they must
-# never be committed; the published résumés only carry basic information.
-PRIVATE_DETAILS = Path("scripts/private_details.json")
-PRIVATE_OUT = Path("output/private")
-PORTRAIT = Path("assets/dev-ganatra-portrait.jpg")
-
-BLUE = HexColor("#0875C9")
-INK = HexColor("#171717")
-MUTED = HexColor("#4A4A4A")
-LIGHT = HexColor("#D7E8F4")
-WHITE = HexColor("#FFFFFF")
+INK = HexColor("#151A22")
+BODY = HexColor("#2E3440")
+MUTED = HexColor("#5F6775")
+ACCENT = HexColor("#3447C6")
+SIDEBAR = HexColor("#F1F4FA")
+RULE = HexColor("#C9D0E6")
 
 
 CONTENT = {
-    "DE": {
-        "filename": "Dev_Ganatra_Resume_DE.pdf",
-        "role": "PRODUCT OWNER",
-        "profile_title": "PROFIL",
-        "profile": "Product Owner bei der Vaillant Group mit technischem Hintergrund in Embedded Software, modellbasierter Entwicklung und Sensorforschung. Ich bringe Stakeholder auf eine Linie, plane und steuere die Umsetzung und verteile die Arbeit so auf die Teams, dass komplexe HW/SW-Produkte vorankommen.",
-        "personal": [
-            ("Wohnort", "Köln"),
-            ("E-Mail", "ganatra.dev@gmail.com"),
-            ("LinkedIn", "linkedin.com/in/devganatra"),
-        ],
-        "skills_title": "KENNTNISSE",
-        "skills": [
-            ("Sprachen", ["Englisch: verhandlungssicher", "Deutsch: verhandlungssicher", "Hindi: Muttersprache", "Gujarati: Muttersprache"]),
-            ("Programmierung", ["MATLAB / Simulink", "C / C++", "Python", "Git / SVN", "Jenkins / CI", "C# / .NET", "Qt"]),
-            ("Product Ownership", ["Stakeholder-Kommunikation", "Planung und Umsetzung", "Arbeitsverteilung auf die Teams", "Backlog-Management"]),
-            ("Embedded", ["CAN / AUTOSAR", "HW/SW-Integration", "Validierung"]),
-            ("Weiterbildungen", ["SAFe 6 Hardware Agilist", "iSAQB Software Architecture", "Design Thinking Fundamentals", "MathWorks Embedded Coder", "MathWorks Simulink Test"]),
-        ],
-        "education_title": "AUSBILDUNG",
-        "education": [
-            ("2013 – 2018", "Albert-Ludwigs-Universität Freiburg", "Master of Science in Embedded Systems Engineering", "Masterarbeit am IMTEK: Electrochemical Sensing and In Situ Corrosion Analysis for Neuroimplants"),
-            ("2012 – 2013", "Goethe-Institut Max Mueller Bhavan, Pune", "Deutsch als Fremdsprache, Niveau B2.1", ""),
-            ("2008 – 2012", "RTM Nagpur University, Indien", "Bachelor of Engineering in Electronics", ""),
-        ],
-        "experience_title": "BERUFSERFAHRUNG",
-        "experience": [
-            ("01/2022 – heute", "Vaillant Group, Remscheid", "Technical Product Owner – Sustaining-Projekt | Innovation HW/SW Specialist", [
-                "Stakeholder-Kommunikation: Stakeholder über Ziele, Prioritäten und offene Entscheidungen informieren und auf eine Linie bringen",
-                "Umsetzung planen und steuern; Arbeit auf die Teams verteilen und HW/SW-Abhängigkeiten im Griff behalten",
-                "Backlog mit Blick auf Systemgrenzen, Integration und Validierung priorisieren",
-                "Modellbasierte Entwicklung mit MATLAB / Simulink, Codegenerierung und Continuous Integration",
-            ]),
-            ("01/2019 – 12/2021", "Bertrandt Ingenieurbüro GmbH, Köln", "Embedded-Softwareentwickler", [
-                "Modellbasierte Entwicklung und Engineering-Tools für Heizungsanlagen",
-                "End-of-Line-Tool: GUI-Entwicklung mit C++ / Qt, Embedded Software und Programmierung eingebetteter Rechner",
-                "AUTOSAR-Anwendungen, Diagnose, Unit-Tests, MIL-Tests, Integration und statische Codeanalyse",
-            ]),
-            ("01/2018 – 12/2018", "Albert-Ludwigs-Universität Freiburg, IMTEK", "Wissenschaftlicher Mitarbeiter, Professur für Sensoren", [
-                "Elektrochemische Sensorprotokolle, In-vivo-Anwendung und Versuchsplanung",
-                "Datenvisualisierung und -extraktion mit MATLAB und Python; Ergebnisse in einem Fachjournal mit Peer-Review veröffentlicht",
-            ]),
-            ("10/2015 – 01/2018", "Albert-Ludwigs-Universität Freiburg, IMTEK", "Wissenschaftliche Hilfskraft, Professur für Sensoren", [
-                "Betreuung von Studierenden in Laborpraktika und Aufbau eines Lehrversuchs zur Korrosion",
-            ]),
-        ],
-    },
     "EN": {
         "filename": "Dev_Ganatra_Resume_EN.pdf",
-        "role": "PRODUCT OWNER",
-        "profile_title": "PROFILE",
-        "profile": "Product Owner at Vaillant Group with an engineering background in embedded software, model-based development, and sensor research. I keep stakeholders aligned, plan and steer delivery, and distribute work across teams so complex HW/SW products keep moving.",
+        "title": "Product Owner",
+        "tagline": "Embedded HW/SW products, from planning to production",
+        "labels": {"profile": "Profile", "experience": "Experience", "education": "Education",
+                   "contact": "Contact", "skills": "Skills"},
+        "profile": (
+            "Product Owner at Vaillant Group, owning delivery for a HW/SW team in a sustaining project, "
+            "from planning through release sign-off to production. I keep stakeholders aligned, plan and "
+            "steer the team’s work, support production teams with their issues, and drive fixes for field "
+            "issues. Engineering background in embedded software, model-based development, and sensor research."
+        ),
         "personal": [
             ("Location", "Cologne, Germany"),
             ("Email", "ganatra.dev@gmail.com"),
             ("LinkedIn", "linkedin.com/in/devganatra"),
+            ("Website", "devganatra.github.io"),
         ],
-        "skills_title": "SKILLS",
         "skills": [
-            ("Languages", ["English: professional proficiency", "German: professional proficiency", "Hindi: native", "Gujarati: native"]),
-            ("Programming", ["MATLAB / Simulink", "C / C++", "Python", "Git / SVN", "Jenkins / CI", "C# / .NET", "Qt"]),
-            ("Product ownership", ["Stakeholder communication", "Planning and execution", "Distributing work across teams", "Backlog management"]),
-            ("Embedded", ["CAN / AUTOSAR", "HW/SW integration", "Validation"]),
-            ("Credentials", ["SAFe 6 Hardware Agilist", "iSAQB Software Architecture", "Design Thinking Fundamentals", "MathWorks Embedded Coder", "MathWorks Simulink Test"]),
+            ("Product ownership", ["Stakeholder communication", "Planning and execution", "Work distribution in the team",
+                                   "Release sign-off", "Production and field-issue support", "Backlog management"]),
+            ("Embedded", ["CAN / AUTOSAR", "HW/SW integration", "Validation", "MATLAB / Simulink"]),
+            ("Programming", ["C / C++", "Python", "C# / .NET", "Qt", "Git / SVN", "Jenkins / CI"]),
+            ("Languages", ["English: professional", "German: professional", "Hindi: native", "Gujarati: native"]),
+            ("Credentials", ["SAFe 6 Hardware Agilist", "iSAQB Software Architecture", "Design Thinking Fundamentals",
+                             "MathWorks Embedded Coder", "MathWorks Simulink Test"]),
         ],
-        "education_title": "EDUCATION",
-        "education": [
-            ("2013 – 2018", "University of Freiburg, Germany", "Master of Science in Embedded Systems Engineering", "Master's thesis at IMTEK: Electrochemical Sensing and In Situ Corrosion Analysis for Neuroimplants"),
-            ("2012 – 2013", "Goethe-Institut Max Mueller Bhavan, Pune", "German as a foreign language, level B2.1", ""),
-            ("2008 – 2012", "RTM Nagpur University, India", "Bachelor of Engineering in Electronics", ""),
-        ],
-        "experience_title": "PROFESSIONAL EXPERIENCE",
         "experience": [
-            ("01/2022 – present", "Vaillant Group, Remscheid", "Technical Product Owner – Sustaining Project | Innovation HW/SW Specialist", [
-                "Stakeholder communication: keep stakeholders informed and aligned on goals, priorities, and open decisions",
-                "Plan and steer delivery; distribute work across teams and keep HW/SW dependencies under control",
-                "Prioritise the backlog against system constraints, integration, and validation",
-                "Model-based development in MATLAB / Simulink, code generation, and continuous integration",
-            ]),
-            ("01/2019 – 12/2021", "Bertrandt Ingenieurbüro GmbH, Cologne", "Embedded Software Development Engineer", [
-                "Model-based development and engineering tools for heating systems",
-                "End-of-line tool: GUI development in C++ / Qt, embedded software, and embedded-computer programming",
-                "AUTOSAR applications, diagnostics, unit testing, MIL testing, integration, and static code analysis",
-            ]),
-            ("01/2018 – 12/2018", "University of Freiburg, IMTEK", "Research Associate, Laboratory for Sensors", [
-                "Electrochemical sensing protocols, in-vivo application, and experimental design",
-                "Data visualisation and extraction with MATLAB and Python; results published in a peer-reviewed journal",
-            ]),
-            ("10/2015 – 01/2018", "University of Freiburg, IMTEK", "Research Assistant, Laboratory for Sensors", [
-                "Supported students in laboratory courses and built a teaching experiment for corrosion analysis",
-            ]),
+            ("Technical Product Owner – Sustaining Project", "Innovation HW/SW Specialist",
+             "Vaillant Group, Remscheid", "01/2022 – present", [
+                 "Own the backlog and delivery for a HW/SW team of up to 10, from planning to release in production",
+                 "Keep stakeholders informed and aligned on goals, priorities, and open decisions",
+                 "Plan and steer delivery; distribute work within the team and keep HW/SW dependencies under control",
+                 "Sign off software for release to production",
+                 "Support production teams with their issues and drive fixes for field issues through to rollout",
+                 "Model-based development in MATLAB / Simulink, code generation, and continuous integration",
+             ]),
+            ("Embedded Software Development Engineer", "",
+             "Bertrandt Ingenieurbüro GmbH, Cologne", "01/2019 – 12/2021", [
+                 "Client projects for heating systems: model-based development and engineering tools",
+                 "Built and rolled out an end-of-line tool: C++ / Qt GUI, embedded software, and embedded-computer programming",
+                 "AUTOSAR applications, diagnostics, unit testing, MIL testing, integration, and static code analysis",
+             ]),
+            ("Research Associate, Laboratory for Sensors", "",
+             "University of Freiburg, IMTEK", "01/2018 – 12/2018", [
+                 "Electrochemical sensing protocols, in-vivo application, and experimental design",
+                 "Data visualisation and extraction with MATLAB and Python; results published in a peer-reviewed journal",
+             ]),
+            ("Research Assistant, Laboratory for Sensors", "",
+             "University of Freiburg, IMTEK", "10/2015 – 01/2018", [
+                 "Supported students in laboratory courses and built a teaching experiment for corrosion analysis",
+             ]),
+        ],
+        "education": [
+            ("Master of Science in Embedded Systems Engineering", "University of Freiburg, Germany", "2013 – 2018",
+             "Master’s thesis at IMTEK: Electrochemical Sensing and In Situ Corrosion Analysis for Neuroimplants"),
+            ("Bachelor of Engineering in Electronics", "RTM Nagpur University, India", "2008 – 2012", ""),
+            ("German as a foreign language, level B2.1", "Goethe-Institut Max Mueller Bhavan, Pune", "2012 – 2013", ""),
+        ],
+    },
+    "DE": {
+        "filename": "Dev_Ganatra_Resume_DE.pdf",
+        "title": "Product Owner",
+        "tagline": "Embedded-HW/SW-Produkte, von der Planung bis in die Produktion",
+        "labels": {"profile": "Profil", "experience": "Berufserfahrung", "education": "Ausbildung",
+                   "contact": "Kontakt", "skills": "Kenntnisse"},
+        "profile": (
+            "Als Product Owner bei der Vaillant Group verantworte ich für ein HW/SW-Team in einem "
+            "Sustaining-Projekt den Weg von der Planung über die Software-Freigabe bis in die Produktion. "
+            "Ich bringe Stakeholder auf eine Linie, plane und steuere die Arbeit im Team, unterstütze die "
+            "Fertigung bei Problemen und treibe Lösungen für Feldprobleme voran. Technischer Hintergrund in "
+            "Embedded Software, modellbasierter Entwicklung und Sensorforschung."
+        ),
+        "personal": [
+            ("Wohnort", "Köln"),
+            ("E-Mail", "ganatra.dev@gmail.com"),
+            ("LinkedIn", "linkedin.com/in/devganatra"),
+            ("Website", "devganatra.github.io"),
+        ],
+        "skills": [
+            ("Product Ownership", ["Stakeholder-Kommunikation", "Planung und Umsetzung", "Arbeitsverteilung im Team",
+                                   "Software-Freigabe", "Support für Fertigung und Feld", "Backlog-Management"]),
+            ("Embedded", ["CAN / AUTOSAR", "HW/SW-Integration", "Validierung", "MATLAB / Simulink"]),
+            ("Programmierung", ["C / C++", "Python", "C# / .NET", "Qt", "Git / SVN", "Jenkins / CI"]),
+            ("Sprachen", ["Englisch: verhandlungssicher", "Deutsch: verhandlungssicher", "Hindi: Muttersprache",
+                          "Gujarati: Muttersprache"]),
+            ("Weiterbildungen", ["SAFe 6 Hardware Agilist", "iSAQB Software Architecture", "Design Thinking Fundamentals",
+                                 "MathWorks Embedded Coder", "MathWorks Simulink Test"]),
+        ],
+        "experience": [
+            ("Technical Product Owner – Sustaining-Projekt", "Innovation HW/SW Specialist",
+             "Vaillant Group, Remscheid", "01/2022 – heute", [
+                 "Backlog und Umsetzung für ein HW/SW-Team mit bis zu 10 Personen verantworten – von der Planung bis zum Release in der Produktion",
+                 "Stakeholder über Ziele, Prioritäten und offene Entscheidungen informieren und auf eine Linie bringen",
+                 "Umsetzung planen und steuern; Arbeit im Team verteilen und HW/SW-Abhängigkeiten im Griff behalten",
+                 "Software für die Produktion freigeben",
+                 "Fertigung bei Problemen unterstützen und Lösungen für Feldprobleme bis zum Rollout vorantreiben",
+                 "Modellbasierte Entwicklung mit MATLAB / Simulink, Codegenerierung und Continuous Integration",
+             ]),
+            ("Embedded-Softwareentwickler", "",
+             "Bertrandt Ingenieurbüro GmbH, Köln", "01/2019 – 12/2021", [
+                 "Kundenprojekte für Heizungsanlagen: modellbasierte Entwicklung und Engineering-Tools",
+                 "End-of-Line-Tool entwickelt und eingeführt: GUI mit C++ / Qt, Embedded Software und Programmierung eingebetteter Rechner",
+                 "AUTOSAR-Anwendungen, Diagnose, Unit-Tests, MIL-Tests, Integration und statische Codeanalyse",
+             ]),
+            ("Wissenschaftlicher Mitarbeiter, Professur für Sensoren", "",
+             "Albert-Ludwigs-Universität Freiburg, IMTEK", "01/2018 – 12/2018", [
+                 "Elektrochemische Sensorprotokolle, In-vivo-Anwendung und Versuchsplanung",
+                 "Datenvisualisierung und -extraktion mit MATLAB und Python; Ergebnisse in einem Fachjournal mit Peer-Review veröffentlicht",
+             ]),
+            ("Wissenschaftliche Hilfskraft, Professur für Sensoren", "",
+             "Albert-Ludwigs-Universität Freiburg, IMTEK", "10/2015 – 01/2018", [
+                 "Betreuung von Studierenden in Laborpraktika und Aufbau eines Lehrversuchs zur Korrosion",
+             ]),
+        ],
+        "education": [
+            ("Master of Science in Embedded Systems Engineering", "Albert-Ludwigs-Universität Freiburg", "2013 – 2018",
+             "Masterarbeit am IMTEK: Electrochemical Sensing and In Situ Corrosion Analysis for Neuroimplants"),
+            ("Bachelor of Engineering in Electronics", "RTM Nagpur University, Indien", "2008 – 2012", ""),
+            ("Deutsch als Fremdsprache, Niveau B2.1", "Goethe-Institut Max Mueller Bhavan, Pune", "2012 – 2013", ""),
         ],
     },
 }
 
+LINKS = {
+    "ganatra.dev@gmail.com": "mailto:ganatra.dev@gmail.com",
+    "linkedin.com/in/devganatra": "https://www.linkedin.com/in/devganatra",
+    "devganatra.github.io": "https://devganatra.github.io/",
+}
 
-def wrap(text, font, size, width):
-    lines, current = [], ""
-    for word in text.split():
-        candidate = f"{current} {word}".strip()
-        if stringWidth(candidate, font, size) <= width:
-            current = candidate
-        else:
-            if current:
-                lines.append(current)
-            current = word
-    if current:
-        lines.append(current)
-    return lines
-
-
-def draw_lines(c, text, x, y, width, font="Times-Roman", size=8.2, leading=9.5, color=INK):
-    c.setFillColor(color)
-    c.setFont(font, size)
-    for paragraph in text.split("\n"):
-        for line in wrap(paragraph, font, size, width):
-            c.drawString(x, y, line)
-            y -= leading
-    return y
+# --- Layout ---------------------------------------------------------------------------------
+PAGE_W, PAGE_H = A4
+SIDE_W = 172
+SIDE_PAD = 20
+MAIN_X = SIDE_W + 26
+MAIN_W = PAGE_W - MAIN_X - 30
+PHOTO_W = SIDE_W - 2 * SIDE_PAD
+PHOTO_H = PHOTO_W * 875 / 700  # portrait is 700 x 875
+PHOTO_TOP = PAGE_H - 30
 
 
-def draw_bullets(c, items, x, y, width, size=7.9, leading=9.2):
-    for item in items:
-        c.setFillColor(BLUE)
-        c.circle(x + 2.2, y + 2.2, 1.4, fill=1, stroke=0)
-        y = draw_lines(c, item, x + 9, y, width - 9, size=size, leading=leading)
-        y -= 1.8
-    return y
+def styles():
+    s = {}
+    s["name"] = ParagraphStyle("name", fontName="Sans-Bold", fontSize=25, leading=28, textColor=INK)
+    s["title"] = ParagraphStyle("title", fontName="Sans-Bold", fontSize=12.5, leading=16, textColor=ACCENT, spaceBefore=3)
+    s["tagline"] = ParagraphStyle("tagline", fontName="Sans", fontSize=9.2, leading=12, textColor=MUTED)
+    s["h"] = ParagraphStyle("h", fontName="Sans-Bold", fontSize=8.6, leading=11, textColor=ACCENT, spaceBefore=13, spaceAfter=5)
+    s["body"] = ParagraphStyle("body", fontName="Sans", fontSize=8.6, leading=12.2, textColor=BODY)
+    s["role"] = ParagraphStyle("role", fontName="Sans-Bold", fontSize=9.4, leading=12, textColor=INK)
+    s["dates"] = ParagraphStyle("dates", fontName="Sans", fontSize=8.2, leading=12, textColor=MUTED, alignment=TA_RIGHT)
+    s["org"] = ParagraphStyle("org", fontName="Sans", fontSize=8.4, leading=11, textColor=ACCENT, spaceAfter=2.5)
+    s["bullet"] = ParagraphStyle("bullet", parent=s["body"], fontSize=8.2, leading=10.9, leftIndent=10,
+                                 bulletIndent=1, bulletFontName="Sans-Bold", bulletColor=ACCENT, spaceAfter=1.2)
+    s["detail"] = ParagraphStyle("detail", parent=s["body"], fontSize=7.9, leading=10.4, textColor=MUTED)
+    s["side_h"] = ParagraphStyle("side_h", fontName="Sans-Bold", fontSize=8.2, leading=10, textColor=ACCENT, spaceBefore=11, spaceAfter=4)
+    s["side_label"] = ParagraphStyle("side_label", fontName="Sans-Bold", fontSize=7.6, leading=9.6, textColor=INK, spaceBefore=3)
+    s["side"] = ParagraphStyle("side", fontName="Sans", fontSize=7.6, leading=9.8, textColor=BODY)
+    s["side_item"] = ParagraphStyle("side_item", parent=s["side"], leftIndent=7, bulletIndent=0,
+                                    bulletFontName="Sans-Bold", bulletColor=ACCENT, bulletFontSize=7)
+    return s
 
 
-def section_title(c, title, x, y):
-    c.setFillColor(INK)
-    c.setFont("Times-Bold", 14.5)
-    c.drawString(x, y, title)
-    return y - 20
+def heading(text, st):
+    """Section heading in accent capitals over a thin rule."""
+    rule = Table([[""]], colWidths=[MAIN_W], rowHeights=[2],
+                 style=TableStyle([("LINEABOVE", (0, 0), (-1, -1), 0.6, RULE)]))
+    return [Paragraph(text.upper(), st["h"]), rule, Spacer(1, 3)]
 
 
-def build(language, personal=None):
-    data = dict(CONTENT[language])
-    path = OUT / data["filename"]
-    if personal is not None:
-        data["personal"] = personal
-        PRIVATE_OUT.mkdir(parents=True, exist_ok=True)
-        path = PRIVATE_OUT / data["filename"].replace(".pdf", "_full.pdf")
-    width, height = A4
-    c = canvas.Canvas(str(path), pagesize=A4, pageCompression=1, invariant=1)  # invariant: byte-identical rebuilds
-    c.setTitle(f"Dev Ganatra - CV {language}")
-    c.setAuthor("Dev Praful Ganatra")
-    c.setSubject("Product Owner")
-    c.setFillColor(WHITE)
-    c.rect(0, 0, width, height, fill=1, stroke=0)
+def role_line(left, right, st):
+    """Bold title on the left, dates right-aligned on the same line."""
+    return Table([[Paragraph(left, st["role"]), Paragraph(right, st["dates"])]],
+                 colWidths=[MAIN_W - 92, 92],
+                 style=TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"),
+                                   ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                                   ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 0)]))
 
-    left_x, left_w, divider_x = 28, 140, 180
-    main_x, main_w = 195, width - 220
 
-    # Portrait and visual divider reproduce the supplied Overleaf two-column style.
-    portrait_w, portrait_h = 102, 127.5
-    portrait_y = height - 158
-    c.drawImage(ImageReader(str(PORTRAIT)), left_x, portrait_y, portrait_w, portrait_h, preserveAspectRatio=True, anchor="c")
-    c.setStrokeColor(BLUE)
-    c.setLineWidth(1)
-    c.rect(left_x, portrait_y, portrait_w, portrait_h, fill=0, stroke=1)
-    c.setStrokeColor(BLUE)
-    c.setLineWidth(1.2)
-    c.setDash(1.4, 3.5)
-    c.line(divider_x, 24, divider_x, height - 20)
-    c.setDash()
+def linked(text):
+    url = LINKS.get(text)
+    return f'<a href="{url}" color="#2E3440">{text}</a>' if url else text.replace("\n", "<br/>")
 
-    # Main header.
-    c.setFillColor(BLUE)
-    c.setFont("Times-Bold", 25)
-    c.drawString(main_x, height - 47, "Dev Ganatra")
-    c.setFillColor(INK)
-    c.setFont("Times-BoldItalic", 12.5)
-    c.drawString(main_x, height - 70, data["role"])
 
-    # Sidebar personal details.
-    y = portrait_y - 14
-    for label, value in data["personal"]:
-        c.setFillColor(INK)
-        c.setFont("Times-Bold", 8.8)
-        c.drawString(left_x, y, label)
-        y -= 10.2
-        y = draw_lines(c, value, left_x, y, left_w, size=8.2, leading=9.2)
-        y -= 5.5
+def story(data, personal):
+    st = styles()
+    lab = data["labels"]
+    main = [Paragraph("Dev Ganatra", st["name"]), Paragraph(data["title"], st["title"]),
+            Paragraph(data["tagline"], st["tagline"])]
 
-    c.setFont("Times-Bold", 10.5)
-    c.drawString(left_x, y, data["skills_title"])
-    y -= 16
-    for group, values in data["skills"]:
-        c.setFillColor(INK)
-        c.setFont("Times-BoldItalic", 8.5)
-        c.drawString(left_x, y, group)
-        y -= 10.3
-        y = draw_bullets(c, values, left_x, y, left_w, size=7.6, leading=8.6)
-        y -= 5
+    main += heading(lab["profile"], st)
+    main.append(Paragraph(data["profile"], st["body"]))
 
-    # Profile.
-    y = section_title(c, data["profile_title"], main_x, height - 105)
-    y = draw_lines(c, data["profile"], main_x, y + 4, main_w, size=8.8, leading=11)
-    y -= 14
+    main += heading(lab["experience"], st)
+    for i, (role, subrole, org, dates, bullets) in enumerate(data["experience"]):
+        block = [role_line(role, dates, st),
+                 Paragraph(org + (f'  <font color="#5F6775">· {subrole}</font>' if subrole else ""), st["org"])]
+        block += [Paragraph(b, st["bullet"], bulletText="•") for b in bullets]
+        if i < len(data["experience"]) - 1:
+            block.append(Spacer(1, 6))
+        main.append(KeepTogether(block))
 
-    # Education.
-    y = section_title(c, data["education_title"], main_x, y)
-    for years, institution, degree, detail in data["education"]:
-        c.setFillColor(BLUE)
-        c.setFont("Times-Bold", 9.7)
-        c.drawString(main_x, y, f"{years}, {institution}")
-        y -= 11.5
-        y = draw_lines(c, degree, main_x, y, main_w, font="Times-Roman", size=8.8, leading=10)
+    main += heading(lab["education"], st)
+    for i, (degree, school, years, detail) in enumerate(data["education"]):
+        block = [role_line(degree, years, st), Paragraph(school, st["org"])]
         if detail:
-            y = draw_lines(c, detail, main_x, y - 1, main_w, size=7.8, leading=9)
-        y -= 7
+            block.append(Paragraph(detail, st["detail"]))
+        if i < len(data["education"]) - 1:
+            block.append(Spacer(1, 5))
+        main.append(KeepTogether(block))
 
-    # Experience.
-    y = section_title(c, data["experience_title"], main_x, y - 8)
-    for years, company, role, bullets in data["experience"]:
-        c.setFillColor(BLUE)
-        c.setFont("Times-Bold", 9.6)
-        c.drawString(main_x, y, f"{years}, {company}")
-        y -= 11.5
-        y = draw_lines(c, role, main_x, y, main_w, font="Times-BoldItalic", size=8.7, leading=9.6)
-        y -= 1.5
-        y = draw_bullets(c, bullets, main_x + 7, y, main_w - 7, size=7.7, leading=8.8)
-        y -= 5
+    # Sidebar: starts below the portrait, which draw_page paints.
+    side = [Spacer(1, PHOTO_H + 4), Paragraph(lab["contact"].upper(), st["side_h"])]
+    for label, value in personal:
+        side += [Paragraph(label, st["side_label"]), Paragraph(linked(value), st["side"])]
+    side.append(Paragraph(lab["skills"].upper(), st["side_h"]))
+    for group, items in data["skills"]:
+        side.append(Paragraph(group, st["side_label"]))
+        side += [Paragraph(item, st["side_item"], bulletText="•") for item in items]
+    return main + [FrameBreak()] + side
 
-    # Clickable professional links without changing the Overleaf-style appearance.
-    link_y = 12
-    c.setFont("Times-Roman", 6.8)
-    c.setFillColor(MUTED)
-    links = [
-        ("ganatra.dev@gmail.com", "mailto:ganatra.dev@gmail.com"),
-        ("devganatra.github.io", "https://devganatra.github.io/"),
-        ("linkedin.com/in/devganatra", "https://www.linkedin.com/in/devganatra"),
-        ("github.com/devganatra", "https://github.com/devganatra"),
-    ]
-    x = main_x
-    for index, (label, url) in enumerate(links):
-        if index:
-            c.drawString(x, link_y, " | ")
-            x += stringWidth(" | ", "Times-Roman", 6.8)
-        c.drawString(x, link_y, label)
-        link_w = stringWidth(label, "Times-Roman", 6.8)
-        c.linkURL(url, (x, link_y - 1, x + link_w, link_y + 8), relative=0, thickness=0)
-        x += link_w
 
-    c.save()
+def draw_page(c, _doc):
+    c.saveState()
+    c.setFillColor(SIDEBAR)
+    c.rect(0, 0, SIDE_W, PAGE_H, fill=1, stroke=0)
+    x, y = SIDE_PAD, PHOTO_TOP - PHOTO_H
+    path = c.beginPath()
+    path.roundRect(x, y, PHOTO_W, PHOTO_H, 6)
+    c.clipPath(path, stroke=0, fill=0)
+    c.drawImage(ImageReader(str(PORTRAIT)), x, y, PHOTO_W, PHOTO_H)
+    c.restoreState()
+
+
+def build(language, personal=None, out_dir=OUT, suffix=""):
+    data = CONTENT[language]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / data["filename"].replace(".pdf", f"{suffix}.pdf")
+    doc = BaseDocTemplate(str(path), pagesize=A4, leftMargin=0, rightMargin=0, topMargin=0, bottomMargin=0,
+                          title=f"Dev Ganatra – CV ({language})", author="Dev Praful Ganatra",
+                          subject=f"{data['title']} – {data['tagline']}", invariant=1, pageCompression=1)
+    main_frame = Frame(MAIN_X, 26, MAIN_W, PAGE_H - 26 - 30, id="main",
+                       leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+    side_frame = Frame(SIDE_PAD, 22, PHOTO_W, PHOTO_TOP - 22, id="side",
+                       leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+    doc.addPageTemplates([PageTemplate(id="cv", frames=[main_frame, side_frame], onPage=draw_page)])
+    doc.build(story(data, personal or data["personal"]))
+    if doc.page != 1:
+        raise SystemExit(f"{path.name} runs to {doc.page} pages; shorten the content")
     return path
 
 
 if __name__ == "__main__":
     for language in ("EN", "DE"):
-        print(build(language))
+        print(build(language).relative_to(ROOT))
     if PRIVATE_DETAILS.exists():
         private = json.loads(PRIVATE_DETAILS.read_text(encoding="utf-8"))
         for language in ("EN", "DE"):
-            print(build(language, [tuple(item) for item in private[language]]))
+            # Full version: private details first, then the public LinkedIn and website entries.
+            public_links = CONTENT[language]["personal"][2:]
+            personal = [tuple(item) for item in private[language]] + public_links
+            print(build(language, personal, PRIVATE_OUT, "_full").relative_to(ROOT))
