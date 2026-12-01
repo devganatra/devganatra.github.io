@@ -29,3 +29,16 @@ jobs:
         run: npm run test:static
       - name: Browser smoke tests (desktop + mobile, EN/DE)
         run: npm run test:browser
+
+  resumes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install reportlab==5.0.1
+      - name: Résumé PDFs match scripts/generate_resumes.py
+        run: |
+          python scripts/generate_resumes.py
+          git diff --exit-code --stat output/pdf || { echo "::error::Résumé PDFs are out of date. Run: python3 scripts/generate_resumes.py and commit output/pdf"; exit 1; }

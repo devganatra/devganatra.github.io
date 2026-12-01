@@ -21,7 +21,9 @@ WHITE = HexColor("#FFFFFF")
 CONTENT = {
     "DE": {
         "filename": "Dev_Ganatra_Resume_DE.pdf",
-        "role": "TECHNICAL PRODUCT OWNER FÜR EINGEBETTETE SYSTEME",
+        "role": "PRODUCT OWNER",
+        "profile_title": "PROFIL",
+        "profile": "Product Owner bei der Vaillant Group mit technischem Hintergrund in Embedded Software, modellbasierter Entwicklung und Sensorforschung. Ich bringe Stakeholder auf eine Linie, plane und steuere die Umsetzung und verteile die Arbeit so auf die Teams, dass komplexe HW/SW-Produkte vorankommen.",
         "personal": [
             ("Geboren", "08.09.1990 in Nagpur, Indien"),
             ("Familienstand", "verheiratet"),
@@ -34,39 +36,43 @@ CONTENT = {
         "skills": [
             ("Sprachen", ["Englisch: verhandlungssicher", "Deutsch: verhandlungssicher", "Hindi: Muttersprache", "Gujarati: Muttersprache"]),
             ("Programmierung", ["MATLAB / Simulink", "C / C++", "Python", "Git / SVN", "Jenkins / CI", "C# / .NET", "Qt"]),
-            ("Embedded & Produkt", ["Technical Product Ownership", "Backlog- und Stakeholder-Abstimmung", "CAN / AUTOSAR", "Validierung und Integration"]),
+            ("Product Ownership", ["Stakeholder-Kommunikation", "Planung und Umsetzung", "Arbeitsverteilung auf die Teams", "Backlog-Management"]),
+            ("Embedded", ["CAN / AUTOSAR", "HW/SW-Integration", "Validierung"]),
             ("Weiterbildungen", ["SAFe 6 Hardware Agilist", "iSAQB Software Architecture", "Design Thinking Fundamentals", "MathWorks Embedded Coder", "MathWorks Simulink Test"]),
         ],
         "education_title": "AUSBILDUNG",
         "education": [
-            ("2013-2018", "Albert-Ludwigs-Universität Freiburg", "Master of Science in Embedded Systems Engineering", "Masterarbeit am IMTEK: Electrochemical Sensing and In Situ Corrosion Analysis for Neuroimplants"),
-            ("2012-2013", "Goethe-Institut Max Mueller Bhavan, Pune", "Deutsch als Fremdsprache, Niveau B2.1", ""),
-            ("2008-2012", "RTM Nagpur University, Indien", "Bachelor of Engineering in Electronics", ""),
+            ("2013 – 2018", "Albert-Ludwigs-Universität Freiburg", "Master of Science in Embedded Systems Engineering", "Masterarbeit am IMTEK: Electrochemical Sensing and In Situ Corrosion Analysis for Neuroimplants"),
+            ("2012 – 2013", "Goethe-Institut Max Mueller Bhavan, Pune", "Deutsch als Fremdsprache, Niveau B2.1", ""),
+            ("2008 – 2012", "RTM Nagpur University, Indien", "Bachelor of Engineering in Electronics", ""),
         ],
         "experience_title": "BERUFSERFAHRUNG",
         "experience": [
-            ("01/2022-HEUTE", "Vaillant Group, Remscheid", "Technical Product Owner - Sustaining Project | Innovation HW/SW Specialist", [
-                "Product Ownership für Sustaining-Arbeit: Stakeholder ausrichten, Backlog priorisieren und HW/SW-Abhängigkeiten steuern",
-                "Lieferentscheidungen mit Systemgrenzen, Integration und Validierung verbinden",
-                "Modellbasierte Entwicklung in MATLAB / Simulink, Code-Generierung und Continuous Integration",
+            ("01/2022 – heute", "Vaillant Group, Remscheid", "Technical Product Owner – Sustaining-Projekt | Innovation HW/SW Specialist", [
+                "Stakeholder-Kommunikation: Stakeholder über Ziele, Prioritäten und offene Entscheidungen informieren und auf eine Linie bringen",
+                "Umsetzung planen und steuern; Arbeit auf die Teams verteilen und HW/SW-Abhängigkeiten im Griff behalten",
+                "Backlog mit Blick auf Systemgrenzen, Integration und Validierung priorisieren",
+                "Modellbasierte Entwicklung mit MATLAB / Simulink, Codegenerierung und Continuous Integration",
             ]),
-            ("01/2019-12/2021", "Bertrandt Ingenieurbüro GmbH, Köln", "Embedded Softwareentwickler", [
-                "Modellbasierte Entwicklung und Programmierwerkzeuge für Heizungsanlagen",
-                "End-of-Line-Tool: GUI-Entwicklung in C++ / Qt, Embedded Software und Programmierung eingebetteter Computer",
-                "AUTOSAR-Anwendungen, Diagnose, Unit-Testing, MIL-Test, Integration und statische Codeanalyse",
+            ("01/2019 – 12/2021", "Bertrandt Ingenieurbüro GmbH, Köln", "Embedded-Softwareentwickler", [
+                "Modellbasierte Entwicklung und Engineering-Tools für Heizungsanlagen",
+                "End-of-Line-Tool: GUI-Entwicklung mit C++ / Qt, Embedded Software und Programmierung eingebetteter Rechner",
+                "AUTOSAR-Anwendungen, Diagnose, Unit-Tests, MIL-Tests, Integration und statische Codeanalyse",
             ]),
-            ("01/2018-12/2018", "Albert-Ludwigs-Universität Freiburg, IMTEK", "Wissenschaftlicher Mitarbeiter, Professur für Sensoren", [
-                "Elektrochemische Sensor-Protokolle, In-vivo-Anwendung und Versuchsplanung",
-                "Datenvisualisierung und -extraktion mit MATLAB und Python; Ergebnisse peer-reviewed publiziert",
+            ("01/2018 – 12/2018", "Albert-Ludwigs-Universität Freiburg, IMTEK", "Wissenschaftlicher Mitarbeiter, Professur für Sensoren", [
+                "Elektrochemische Sensorprotokolle, In-vivo-Anwendung und Versuchsplanung",
+                "Datenvisualisierung und -extraktion mit MATLAB und Python; Ergebnisse in einem Fachjournal mit Peer-Review veröffentlicht",
             ]),
-            ("10/2015-01/2018", "Albert-Ludwigs-Universität Freiburg, IMTEK", "Wissenschaftliche Hilfskraft, Professur für Sensoren", [
+            ("10/2015 – 01/2018", "Albert-Ludwigs-Universität Freiburg, IMTEK", "Wissenschaftliche Hilfskraft, Professur für Sensoren", [
                 "Betreuung von Studierenden in Laborpraktika und Aufbau eines Lehrversuchs zur Korrosion",
             ]),
         ],
     },
     "EN": {
         "filename": "Dev_Ganatra_Resume_EN.pdf",
-        "role": "TECHNICAL PRODUCT OWNER FOR EMBEDDED SYSTEMS",
+        "role": "PRODUCT OWNER",
+        "profile_title": "PROFILE",
+        "profile": "Product Owner at Vaillant Group with an engineering background in embedded software, model-based development, and sensor research. I keep stakeholders aligned, plan and steer delivery, and distribute work across teams so complex HW/SW products keep moving.",
         "personal": [
             ("Born", "08 September 1990 in Nagpur, India"),
             ("Marital status", "married"),
@@ -79,32 +85,34 @@ CONTENT = {
         "skills": [
             ("Languages", ["English: professional proficiency", "German: professional proficiency", "Hindi: native", "Gujarati: native"]),
             ("Programming", ["MATLAB / Simulink", "C / C++", "Python", "Git / SVN", "Jenkins / CI", "C# / .NET", "Qt"]),
-            ("Embedded & product", ["Technical product ownership", "Backlog and stakeholder alignment", "CAN / AUTOSAR", "Validation and integration"]),
+            ("Product ownership", ["Stakeholder communication", "Planning and execution", "Distributing work across teams", "Backlog management"]),
+            ("Embedded", ["CAN / AUTOSAR", "HW/SW integration", "Validation"]),
             ("Credentials", ["SAFe 6 Hardware Agilist", "iSAQB Software Architecture", "Design Thinking Fundamentals", "MathWorks Embedded Coder", "MathWorks Simulink Test"]),
         ],
         "education_title": "EDUCATION",
         "education": [
-            ("2013-2018", "University of Freiburg, Germany", "Master of Science in Embedded Systems Engineering", "Master's thesis at IMTEK: Electrochemical Sensing and In Situ Corrosion Analysis for Neuroimplants"),
-            ("2012-2013", "Goethe-Institut Max Mueller Bhavan, Pune", "German as a foreign language, level B2.1", ""),
-            ("2008-2012", "RTM Nagpur University, India", "Bachelor of Engineering in Electronics", ""),
+            ("2013 – 2018", "University of Freiburg, Germany", "Master of Science in Embedded Systems Engineering", "Master's thesis at IMTEK: Electrochemical Sensing and In Situ Corrosion Analysis for Neuroimplants"),
+            ("2012 – 2013", "Goethe-Institut Max Mueller Bhavan, Pune", "German as a foreign language, level B2.1", ""),
+            ("2008 – 2012", "RTM Nagpur University, India", "Bachelor of Engineering in Electronics", ""),
         ],
         "experience_title": "PROFESSIONAL EXPERIENCE",
         "experience": [
-            ("01/2022-PRESENT", "Vaillant Group, Remscheid", "Technical Product Owner - Sustaining Project | Innovation HW/SW Specialist", [
-                "Product ownership for sustaining work: align stakeholders, prioritise the backlog, and manage HW/SW dependencies",
-                "Connect delivery decisions with system constraints, integration, and validation",
+            ("01/2022 – present", "Vaillant Group, Remscheid", "Technical Product Owner – Sustaining Project | Innovation HW/SW Specialist", [
+                "Stakeholder communication: keep stakeholders informed and aligned on goals, priorities, and open decisions",
+                "Plan and steer delivery; distribute work across teams and keep HW/SW dependencies under control",
+                "Prioritise the backlog against system constraints, integration, and validation",
                 "Model-based development in MATLAB / Simulink, code generation, and continuous integration",
             ]),
-            ("01/2019-12/2021", "Bertrandt Ingenieurbüro GmbH, Cologne", "Embedded Software Development Engineer", [
+            ("01/2019 – 12/2021", "Bertrandt Ingenieurbüro GmbH, Cologne", "Embedded Software Development Engineer", [
                 "Model-based development and engineering tools for heating systems",
                 "End-of-line tool: GUI development in C++ / Qt, embedded software, and embedded-computer programming",
                 "AUTOSAR applications, diagnostics, unit testing, MIL testing, integration, and static code analysis",
             ]),
-            ("01/2018-12/2018", "University of Freiburg, IMTEK", "Research Associate, Laboratory for Sensors", [
+            ("01/2018 – 12/2018", "University of Freiburg, IMTEK", "Research Associate, Laboratory for Sensors", [
                 "Electrochemical sensing protocols, in-vivo application, and experimental design",
                 "Data visualisation and extraction with MATLAB and Python; results published in a peer-reviewed journal",
             ]),
-            ("10/2015-01/2018", "University of Freiburg, IMTEK", "Research Assistant, Laboratory for Sensors", [
+            ("10/2015 – 01/2018", "University of Freiburg, IMTEK", "Research Assistant, Laboratory for Sensors", [
                 "Supported students in laboratory courses and built a teaching experiment for corrosion analysis",
             ]),
         ],
@@ -157,10 +165,10 @@ def build(language):
     data = CONTENT[language]
     path = OUT / data["filename"]
     width, height = A4
-    c = canvas.Canvas(str(path), pagesize=A4, pageCompression=1)
+    c = canvas.Canvas(str(path), pagesize=A4, pageCompression=1, invariant=1)  # invariant: byte-identical rebuilds
     c.setTitle(f"Dev Ganatra - CV {language}")
     c.setAuthor("Dev Praful Ganatra")
-    c.setSubject("Technical Product Owner for embedded systems")
+    c.setSubject("Product Owner")
     c.setFillColor(WHITE)
     c.rect(0, 0, width, height, fill=1, stroke=0)
 
@@ -209,8 +217,13 @@ def build(language):
         y = draw_bullets(c, values, left_x, y, left_w, size=7.6, leading=8.6)
         y -= 5
 
+    # Profile.
+    y = section_title(c, data["profile_title"], main_x, height - 105)
+    y = draw_lines(c, data["profile"], main_x, y + 4, main_w, size=8.8, leading=11)
+    y -= 14
+
     # Education.
-    y = section_title(c, data["education_title"], main_x, height - 105)
+    y = section_title(c, data["education_title"], main_x, y)
     for years, institution, degree, detail in data["education"]:
         c.setFillColor(BLUE)
         c.setFont("Times-Bold", 9.7)
@@ -222,7 +235,7 @@ def build(language):
         y -= 7
 
     # Experience.
-    y = section_title(c, data["experience_title"], main_x, y + 1)
+    y = section_title(c, data["experience_title"], main_x, y - 8)
     for years, company, role, bullets in data["experience"]:
         c.setFillColor(BLUE)
         c.setFont("Times-Bold", 9.6)
